@@ -72,6 +72,8 @@ const bookList = document.querySelector('#bookings');
 const bookCount = document.querySelector('#book-count');
 const bookEmpty = document.querySelector('#bookings-empty');
 const resetBtn = document.querySelector('#reset');
+const toast = document.querySelector('#toast');
+const promoBtn = document.querySelector('#promo-toggle');
 
 const state = {
   query: '',
@@ -228,7 +230,7 @@ eventsList.addEventListener('click', (event) => {
   if (btn.dataset.action === 'fav') {
     toggleFav(ev.id);
     render();
-    console.log('Избранное:', state.favs);
+    showToast('Избранное:', state.favs);
   }
 
   if (btn.dataset.action === 'book') {
@@ -314,7 +316,7 @@ const error = ev
   nameInput.focus();
   render();
 
-  console.log(`Запись: ${name} · билетов: ${tickets}`);
+  showToast(`Запись: ${name} · билетов: ${tickets}`);
 });
 
 function renderBookings() {
@@ -358,7 +360,7 @@ bookList.addEventListener('click', (event) => {
   state.bookings = state.bookings.filter((booking) => booking.id !== id);
   render();
 
-  console.log(`Запись отменена, осталось: ${state.bookings.length}`);
+  showToast(`Запись отменена, осталось: ${state.bookings.length}`);
 });
 
 const STORAGE_KEY = 'demalys';
@@ -411,7 +413,51 @@ resetBtn.addEventListener('click', () => {
   state.nextId = 1;
 
   render();
-  console.log('Избранное и записи очищены');
+  showToast('Избранное и записи очищены');
+});
+
+let toastId = null;
+
+function showToast(text) {
+  toast.textContent = text;
+  toast.classList.add('is-visible');
+  console.log('Сообщение:', text);
+
+  clearTimeout(toastId);
+
+  toastId = setTimeout(() => {
+    toast.classList.remove('is-visible');
+  }, 3000);
+}
+
+let promoIndex = 0;
+let promoId = null;
+
+function nextPromo() {
+  promoIndex = (promoIndex + 1) % EVENTS.length;
+  showPromo(EVENTS[promoIndex]);
+}
+
+function startPromo() {
+  if (promoId !== null) return;
+
+  promoId = setInterval(nextPromo, 4000);
+  promoBtn.textContent = '⏸ Пауза';
+}
+
+function pausePromo() {
+  clearInterval(promoId);
+  promoId = null;
+  promoBtn.textContent = '▶ Дальше';
+  console.log('Анонс на паузе');
+}
+
+promoBtn.addEventListener('click', () => {
+  if (promoId === null) {
+    startPromo();
+  } else {
+    pausePromo();
+  }
 });
 
 // ===== Запуск =====
@@ -421,3 +467,4 @@ showPromo(EVENTS[0]);
 fillSelect();
 load();
 render();
+startPromo();
