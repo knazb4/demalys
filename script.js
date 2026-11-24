@@ -57,6 +57,8 @@ const statsEl = document.querySelector('#stats');
 const promoEl = document.querySelector('#promo');
 const promoText = document.querySelector('#promo-text');
 const chips = document.querySelectorAll('.chip');
+const eventsList = document.querySelector('#events');
+const eventSelect = document.querySelector('#event-select');
 
 function renderStats() {
   const free = EVENTS.filter(ev => ev.price === 0).length;
@@ -68,19 +70,76 @@ function renderChipCounts() {
   chips.forEach((chip) => {
     const count = chip.dataset.cat === 'all'
       ? EVENTS.length
-      : EVENTS.filter(ev => ev.cat === chip.dataset.cat).length;
+      : EVENTS.filter(ev => ev.category === chip.dataset.cat).length;
 
     chip.querySelector('.chip-count').textContent = count;
   });
 }
 
 function showPromo(ev) {
-  promoText.textContent = `${ev.title} — ${ev.date}, ${ev.place}`;
+  promoText.textContent = `${ev.title} — ${formatDate(ev.date)}, ${ev.place}`;
   promoEl.hidden = false;
   console.log('Анонс:', ev.title);
+}
+
+function make(tag, className, text) {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+function createCard(ev) {
+  const li = make('li', 'card', '');
+
+  li.dataset.id = ev.id;
+  li.dataset.cat = ev.category;
+
+  li.append(
+    make('span', 'tag', CATS[ev.category]),
+    make('h3', 'title', ev.title),
+    make('p', 'meta', `${formatDate(ev.date)} · ${ev.time} · ${ev.place}`),
+    make('p', 'price', formatPrice(ev.price)),
+    make('p', 'seats', `Мест: ${ev.seats}`)
+  );
+
+const favBtn = make('button', 'btn-fav', '♡ В избранное');
+favBtn.dataset.action = 'fav';
+
+const bookBtn = make('button', 'btn', 'Записаться');
+bookBtn.dataset.action = 'book';
+
+const actions = make('div', 'card-actions', '');
+actions.append(favBtn);
+actions.append(bookBtn);
+li.append(actions);
+  
+return li;
+}
+
+function renderEvents() {
+  eventsList.replaceChildren();
+
+  EVENTS.forEach(ev => {
+    eventsList.append(createCard(ev));
+  });
+}
+
+function fillSelect() {
+  eventSelect.replaceChildren();
+
+  EVENTS.forEach(ev => {
+    const option = make('option', '', `${ev.title} · ${formatDate(ev.date)}`);
+    option.value = ev.id;
+    eventSelect.append(option);
+  });
+
+  console.log('Событий в форме:', eventSelect.options.length);
 }
 
 // ===== Запуск =====
 renderStats();
 renderChipCounts();
 showPromo(EVENTS[0]);
+fillSelect();
+renderEvents();
