@@ -71,6 +71,7 @@ const formError = document.querySelector('#form-error');
 const bookList = document.querySelector('#bookings');
 const bookCount = document.querySelector('#book-count');
 const bookEmpty = document.querySelector('#bookings-empty');
+const resetBtn = document.querySelector('#reset');
 
 const state = {
   query: '',
@@ -262,6 +263,7 @@ function render() {
   renderEvents();
   renderFavs();
   renderBookings();
+  save();
 }
 
 function validate(name, tickets, left) {
@@ -359,9 +361,63 @@ bookList.addEventListener('click', (event) => {
   console.log(`Запись отменена, осталось: ${state.bookings.length}`);
 });
 
+const STORAGE_KEY = 'demalys';
+
+function save() {
+  const data = {
+    favs: state.favs,
+    bookings: state.bookings,
+    nextId: state.nextId,
+  };
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function load() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+
+  if (saved === null) {
+    console.log('Сохранений нет');
+    return;
+  }
+
+  try {
+    const data = JSON.parse(saved);
+
+    if (
+      !data ||
+      !Array.isArray(data.favs) ||
+      !Array.isArray(data.bookings) ||
+      !Number.isInteger(data.nextId) ||
+      data.nextId < 1
+    ) {
+      console.log('Данные испорчены, начинаем заново');
+      return;
+    }
+
+    state.favs = data.favs;
+    state.bookings = data.bookings;
+    state.nextId = data.nextId;
+
+    console.log('Загрузили избранное и записи');
+  } catch (error) {
+    console.log('Данные испорчены, начинаем заново');
+  }
+}
+
+resetBtn.addEventListener('click', () => {
+  state.favs = [];
+  state.bookings = [];
+  state.nextId = 1;
+
+  render();
+  console.log('Избранное и записи очищены');
+});
+
 // ===== Запуск =====
 renderStats();
 renderChipCounts();
 showPromo(EVENTS[0]);
 fillSelect();
+load();
 render();
