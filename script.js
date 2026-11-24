@@ -112,6 +112,9 @@ function make(tag, className, text) {
 function createCard(ev) {
   const li = make('li', 'card', '');
 
+  const left = seatsLeft(ev);
+li.classList.toggle('is-full', left === 0);
+
   li.dataset.id = ev.id;
   li.dataset.cat = ev.category;
 
@@ -120,7 +123,7 @@ function createCard(ev) {
     make('h3', 'title', ev.title),
     make('p', 'meta', `${formatDate(ev.date)} · ${ev.time} · ${ev.place}`),
     make('p', 'price', formatPrice(ev.price)),
-    make('p', 'seats', `Мест: ${ev.seats}`)
+    make('p', 'seats', left === 0 ? 'Мест нет' : `Осталось мест: ${left}`)
   );
 
 const isFav = state.favs.includes(ev.id);
@@ -135,6 +138,7 @@ favBtn.classList.toggle('is-fav', isFav);
 
 const bookBtn = make('button', 'btn', 'Записаться');
 bookBtn.dataset.action = 'book';
+bookBtn.disabled = left === 0;
 
 const actions = make('div', 'card-actions', '');
 actions.append(favBtn);
@@ -260,13 +264,17 @@ function render() {
   renderBookings();
 }
 
-function validate(name, tickets) {
+function validate(name, tickets, left) {
   if (name.length < 2) {
     return 'Имя — минимум 2 буквы';
   }
 
   if (!Number.isInteger(tickets) || tickets < 1 || tickets > 5) {
     return 'Билетов — от 1 до 5';
+  }
+
+  if (tickets > left) {
+    return `Свободных мест: ${left}`;
   }
 
   return '';
@@ -281,7 +289,10 @@ bookForm.addEventListener('submit', (event) => {
   const name = nameInput.value.trim();
   const tickets = Number(fields.namedItem('tickets').value);
 
-  const error = validate(name, tickets);
+  const ev = EVENTS.find((item) => item.id === eventId);
+const error = ev
+  ? validate(name, tickets, seatsLeft(ev))
+  : 'Выберите событие';
   formError.textContent = error;
 
   if (error) {
@@ -310,12 +321,43 @@ function renderBookings() {
   state.bookings.forEach((booking) => {
     const ev = EVENTS.find((item) => item.id === booking.eventId);
     const text = `${ev.title} · ${booking.name} · билетов: ${booking.tickets}`;
-    bookList.append(make('li', 'mini-item', text));
+    const row = make('li', 'mini-item', text);
+
+    const cancelBtn = make('button', 'btn-link', 'Отменить');
+    cancelBtn.type = 'button';
+    cancelBtn.dataset.id = booking.id;
+
+    row.append(' ', cancelBtn);
+    bookList.append(row);
   });
 
   bookCount.textContent = state.bookings.length;
   bookEmpty.hidden = state.bookings.length > 0;
 }
+
+function seatsLeft(ev) {
+  let taken = 0;
+
+  state.bookings.forEach((booking) => {
+    if (booking.eventId === ev.id) {
+      taken += booking.tickets;
+    }
+  });
+
+  return ev.seats - taken;
+}
+
+bookList.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-id]');
+  if (!btn) return;
+
+  const id = Number(btn.dataset.id);
+
+  state.bookings = state.bookings.filter((booking) => booking.id !== id);
+  render();
+
+  console.log(`Запись отменена, осталось: ${state.bookings.length}`);
+});
 
 // ===== Запуск =====
 renderStats();
