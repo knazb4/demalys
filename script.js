@@ -66,11 +66,18 @@ const chipsBox = document.querySelector('#chips');
 const favList = document.querySelector('#favs');
 const favCount = document.querySelector('#fav-count');
 const favEmpty = document.querySelector('#favs-empty');
+const bookForm = document.querySelector('#book-form');
+const formError = document.querySelector('#form-error');
+const bookList = document.querySelector('#bookings');
+const bookCount = document.querySelector('#book-count');
+const bookEmpty = document.querySelector('#bookings-empty');
 
 const state = {
   query: '',
   category: 'all',
   favs: [],
+  bookings: [],
+  nextId: 1,
 };
 
 function renderStats() {
@@ -210,11 +217,19 @@ eventsList.addEventListener('click', (event) => {
   if (!card) return;
 
   const id = Number(card.dataset.id);
+  const ev = EVENTS.find((item) => item.id === id);
+  if (!ev) return;
 
   if (btn.dataset.action === 'fav') {
-    toggleFav(id);
+    toggleFav(ev.id);
     render();
     console.log('Избранное:', state.favs);
+  }
+
+  if (btn.dataset.action === 'book') {
+    eventSelect.value = String(ev.id);
+    formError.textContent = '';
+    bookForm.elements.namedItem('name').focus();
   }
 });
 
@@ -242,6 +257,64 @@ function renderFavs() {
 function render() {
   renderEvents();
   renderFavs();
+  renderBookings();
+}
+
+function validate(name, tickets) {
+  if (name.length < 2) {
+    return 'Имя — минимум 2 буквы';
+  }
+
+  if (!Number.isInteger(tickets) || tickets < 1 || tickets > 5) {
+    return 'Билетов — от 1 до 5';
+  }
+
+  return '';
+}
+
+bookForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+
+  const fields = bookForm.elements;
+  const nameInput = fields.namedItem('name');
+  const eventId = Number(fields.namedItem('eventId').value);
+  const name = nameInput.value.trim();
+  const tickets = Number(fields.namedItem('tickets').value);
+
+  const error = validate(name, tickets);
+  formError.textContent = error;
+
+  if (error) {
+    console.log('Ошибка формы:', error);
+    return;
+  }
+
+  state.bookings.push({
+    id: state.nextId,
+    eventId,
+    name,
+    tickets,
+  });
+  state.nextId += 1;
+
+  bookForm.reset();
+  nameInput.focus();
+  render();
+
+  console.log(`Запись: ${name} · билетов: ${tickets}`);
+});
+
+function renderBookings() {
+  bookList.replaceChildren();
+
+  state.bookings.forEach((booking) => {
+    const ev = EVENTS.find((item) => item.id === booking.eventId);
+    const text = `${ev.title} · ${booking.name} · билетов: ${booking.tickets}`;
+    bookList.append(make('li', 'mini-item', text));
+  });
+
+  bookCount.textContent = state.bookings.length;
+  bookEmpty.hidden = state.bookings.length > 0;
 }
 
 // ===== Запуск =====
