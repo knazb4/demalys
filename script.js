@@ -60,6 +60,10 @@ const chips = document.querySelectorAll('.chip');
 const eventsList = document.querySelector('#events');
 const eventSelect = document.querySelector('#event-select');
 const searchInput = document.querySelector('#search');
+const freeOnlyInput = document.querySelector('#free-only');
+const hasSeatsInput = document.querySelector('#has-seats');
+const sortSelect = document.querySelector('#sort');
+const resetFiltersBtn = document.querySelector('#reset-filters');
 const foundEl = document.querySelector('#found');
 const emptyEl = document.querySelector('#empty');
 const chipsBox = document.querySelector('#chips');
@@ -78,6 +82,9 @@ const promoBtn = document.querySelector('#promo-toggle');
 const state = {
   query: '',
   category: 'all',
+  freeOnly: false,
+  hasSeats: false,
+  sort: 'date',
   favs: [],
   bookings: [],
   nextId: 1,
@@ -177,13 +184,25 @@ function fillSelect() {
 }
 
 function getVisible() {
-  return EVENTS.filter((ev) => {
+  const visible = EVENTS.filter((ev) => {
+    const matchesQuery = ev.title.toLowerCase().includes(state.query);
     const matchesCategory =
       state.category === 'all' || ev.category === state.category;
-    const matchesQuery = ev.title.toLowerCase().includes(state.query);
+    const matchesPrice = !state.freeOnly || ev.price === 0;
+    const matchesSeats = !state.hasSeats || seatsLeft(ev) > 0;
 
-    return matchesCategory && matchesQuery;
+    return matchesQuery && matchesCategory && matchesPrice && matchesSeats;
   });
+
+  if (state.sort === 'cheap') {
+    return visible.sort((a, b) => a.price - b.price);
+  }
+
+  if (state.sort === 'expensive') {
+    return visible.sort((a, b) => b.price - a.price);
+  }
+
+  return visible.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 searchInput.addEventListener('input', () => {
@@ -489,6 +508,40 @@ const savedEmail = localStorage.getItem(NEWS_KEY);
 if (savedEmail !== null) {
   showSubscribed(savedEmail);
 }
+
+freeOnlyInput.addEventListener('change', () => {
+  state.freeOnly = freeOnlyInput.checked;
+  renderEvents();
+});
+
+hasSeatsInput.addEventListener('change', () => {
+  state.hasSeats = hasSeatsInput.checked;
+  renderEvents();
+});
+
+sortSelect.addEventListener('change', () => {
+  state.sort = sortSelect.value;
+  renderEvents();
+});
+
+resetFiltersBtn.addEventListener('click', () => {
+  state.query = '';
+  state.category = 'all';
+  state.freeOnly = false;
+  state.hasSeats = false;
+  state.sort = 'date';
+
+  searchInput.value = '';
+  freeOnlyInput.checked = false;
+  hasSeatsInput.checked = false;
+  sortSelect.value = 'date';
+
+  chips.forEach((chip) => {
+    chip.classList.toggle('is-active', chip.dataset.cat === 'all');
+  });
+
+  renderEvents();
+});
 
 // ===== Запуск =====
 renderStats();
