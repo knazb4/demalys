@@ -460,6 +460,36 @@ promoBtn.addEventListener('click', () => {
   }
 });
 
+const newsForm = document.querySelector('#news-form');
+const newsNote = document.querySelector('#news-note');
+const NEWS_KEY = 'demalys-news';
+
+function showSubscribed(email) {
+  newsNote.textContent = `Вы подписаны: ${email}`;
+  newsForm.hidden = true;
+}
+
+newsForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+
+  const email = newsForm.elements.namedItem('email').value.trim();
+
+  if (!email.includes('@')) {
+    newsNote.textContent = 'Проверьте почту: нужен знак @';
+    return;
+  }
+
+  localStorage.setItem(NEWS_KEY, email);
+  showSubscribed(email);
+  showToast('Подписка оформлена');
+});
+
+const savedEmail = localStorage.getItem(NEWS_KEY);
+
+if (savedEmail !== null) {
+  showSubscribed(savedEmail);
+}
+
 // ===== Запуск =====
 renderStats();
 renderChipCounts();
