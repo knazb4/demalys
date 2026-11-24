@@ -62,9 +62,15 @@ const eventSelect = document.querySelector('#event-select');
 const searchInput = document.querySelector('#search');
 const foundEl = document.querySelector('#found');
 const emptyEl = document.querySelector('#empty');
+const chipsBox = document.querySelector('#chips');
+const favList = document.querySelector('#favs');
+const favCount = document.querySelector('#fav-count');
+const favEmpty = document.querySelector('#favs-empty');
 
 const state = {
   query: '',
+  category: 'all',
+  favs: [],
 };
 
 function renderStats() {
@@ -110,8 +116,15 @@ function createCard(ev) {
     make('p', 'seats', `Мест: ${ev.seats}`)
   );
 
-const favBtn = make('button', 'btn-fav', '♡ В избранное');
+const isFav = state.favs.includes(ev.id);
+const favBtn = make(
+  'button',
+  'btn-fav',
+  isFav ? '♥ В избранном' : '♡ В избранное'
+);
+
 favBtn.dataset.action = 'fav';
+favBtn.classList.toggle('is-fav', isFav);
 
 const bookBtn = make('button', 'btn', 'Записаться');
 bookBtn.dataset.action = 'book';
@@ -150,9 +163,13 @@ function fillSelect() {
 }
 
 function getVisible() {
-  return EVENTS.filter((ev) =>
-    ev.title.toLowerCase().includes(state.query)
-  );
+  return EVENTS.filter((ev) => {
+    const matchesCategory =
+      state.category === 'all' || ev.category === state.category;
+    const matchesQuery = ev.title.toLowerCase().includes(state.query);
+
+    return matchesCategory && matchesQuery;
+  });
 }
 
 searchInput.addEventListener('input', () => {
@@ -172,9 +189,64 @@ searchInput.addEventListener('keydown', (event) => {
   console.log('Esc — Поиск очищен');
 });
 
+chipsBox.addEventListener('click', (event) => {
+  const chip = event.target.closest('.chip');
+  if (!chip) return;
+
+  state.category = chip.dataset.cat;
+
+  chips.forEach((item) => {
+    item.classList.toggle('is-active', item === chip);
+  });
+
+  renderEvents();
+});
+
+eventsList.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-action]');
+  if (!btn) return;
+
+  const card = btn.closest('.card');
+  if (!card) return;
+
+  const id = Number(card.dataset.id);
+
+  if (btn.dataset.action === 'fav') {
+    toggleFav(id);
+    render();
+    console.log('Избранное:', state.favs);
+  }
+});
+
+function toggleFav(id) {
+  if (state.favs.includes(id)) {
+    state.favs = state.favs.filter((favId) => favId !== id);
+  } else {
+    state.favs.push(id);
+  }
+}
+
+function renderFavs() {
+  favList.replaceChildren();
+
+  state.favs.forEach((id) => {
+    const ev = EVENTS.find((item) => item.id === id);
+    const text = `${ev.title} · ${formatDate(ev.date)}`;
+    favList.append(make('li', 'mini-item', text));
+  });
+
+  favCount.textContent = state.favs.length;
+  favEmpty.hidden = state.favs.length > 0;
+}
+
+function render() {
+  renderEvents();
+  renderFavs();
+}
+
 // ===== Запуск =====
 renderStats();
 renderChipCounts();
 showPromo(EVENTS[0]);
 fillSelect();
-renderEvents();
+render();
