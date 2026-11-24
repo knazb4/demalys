@@ -53,3 +53,34 @@ function formatPrice(price) {
   return price === 0 ? 'Бесплатно' : `${price} ₸`;
 }
 
+const statsEl = document.querySelector('#stats');
+const promoEl = document.querySelector('#promo');
+const promoText = document.querySelector('#promo-text');
+const chips = document.querySelectorAll('.chip');
+
+function renderStats() {
+  const free = EVENTS.filter(ev => ev.price === 0).length;
+
+  statsEl.textContent = `Событий: ${EVENTS.length} · бесплатных: ${free}`;
+}
+
+function renderChipCounts() {
+  chips.forEach((chip) => {
+    const count = chip.dataset.cat === 'all'
+      ? EVENTS.length
+      : EVENTS.filter(ev => ev.cat === chip.dataset.cat).length;
+
+    chip.querySelector('.chip-count').textContent = count;
+  });
+}
+
+function showPromo(ev) {
+  promoText.textContent = `${ev.title} — ${ev.date}, ${ev.place}`;
+  promoEl.hidden = false;
+  console.log('Анонс:', ev.title);
+}
+
+// ===== Запуск =====
+renderStats();
+renderChipCounts();
+showPromo(EVENTS[0]);
