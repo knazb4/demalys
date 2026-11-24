@@ -59,6 +59,13 @@ const promoText = document.querySelector('#promo-text');
 const chips = document.querySelectorAll('.chip');
 const eventsList = document.querySelector('#events');
 const eventSelect = document.querySelector('#event-select');
+const searchInput = document.querySelector('#search');
+const foundEl = document.querySelector('#found');
+const emptyEl = document.querySelector('#empty');
+
+const state = {
+  query: '',
+};
 
 function renderStats() {
   const free = EVENTS.filter(ev => ev.price === 0).length;
@@ -118,11 +125,16 @@ return li;
 }
 
 function renderEvents() {
+  const visible = getVisible();
+
   eventsList.replaceChildren();
 
-  EVENTS.forEach(ev => {
+  visible.forEach((ev) => {
     eventsList.append(createCard(ev));
   });
+
+  foundEl.textContent = `Найдено: ${visible.length}`;
+  emptyEl.hidden = visible.length > 0;
 }
 
 function fillSelect() {
@@ -136,6 +148,29 @@ function fillSelect() {
 
   console.log('Событий в форме:', eventSelect.options.length);
 }
+
+function getVisible() {
+  return EVENTS.filter((ev) =>
+    ev.title.toLowerCase().includes(state.query)
+  );
+}
+
+searchInput.addEventListener('input', () => {
+  state.query = searchInput.value.trim().toLowerCase();
+
+  renderEvents();
+  console.log(`Поиск «${state.query}»: ${getVisible().length}`);
+});
+
+searchInput.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+
+  searchInput.value = '';
+  state.query = '';
+
+  renderEvents();
+  console.log('Esc — Поиск очищен');
+});
 
 // ===== Запуск =====
 renderStats();
