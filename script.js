@@ -528,26 +528,21 @@ function start() {
 }
 
 function loadEvents() {
-  console.log('Запрашиваем события');
-
-  getEvents()
-    .then(function (events) {
+  console.log('Запрашиваем события и места');
+  Promise.all([getEvents(), getSeats()])
+    .then(function (results) {
+      const events = results[0];
+      const seats = results[1];
       EVENTS.length = 0;
       EVENTS.push(...events);
-
-      console.log('События получены');
-      return getSeats();
-    })
-    .then(function (seats) {
+      console.log('События получены', events);
       console.log('Места получены', seats);
-
       start();
     })
     .catch(function (error) {
       console.log('Ошибка:', error.message);
     });
-
-  console.log('Запрос отправлен');
+  console.log('Запросы отправлены');
 }
 
 // ===== Запуск =====
