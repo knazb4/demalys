@@ -29,6 +29,16 @@ function formatPrice(price) {
 }
 
 const statsEl = document.querySelector('#stats');
+const statusEl = document.querySelector('#status');
+
+const retryBtn = document.createElement('button');
+retryBtn.textContent = 'Повторить';
+retryBtn.className = 'btn';
+retryBtn.type = 'button';
+retryBtn.hidden = true;
+
+statusEl.after(retryBtn);
+
 const promoEl = document.querySelector('#promo');
 const promoText = document.querySelector('#promo-text');
 const chips = document.querySelectorAll('.chip');
@@ -539,22 +549,41 @@ function start() {
 }
 
 function loadEvents() {
+  statusEl.hidden = false;
+  statusEl.textContent = 'Афиша загружается...';
+  statusEl.classList.remove('is-error');
+  retryBtn.hidden = true;
+
   console.log('Запрашиваем события и места');
+
   Promise.all([getEvents(), getSeats()])
     .then(function (results) {
       const events = results[0];
       const seats = results[1];
+
       EVENTS.length = 0;
       EVENTS.push(...events);
+
       console.log('События получены', events);
       console.log('Места получены', seats);
+
+      statusEl.hidden = true;
+      retryBtn.hidden = true;
       start();
     })
     .catch(function (error) {
+      statusEl.hidden = false;
+      statusEl.textContent = error.message;
+      statusEl.classList.add('is-error');
+      retryBtn.hidden = false;
       console.log('Ошибка:', error.message);
     });
   console.log('Запросы отправлены');
 }
+
+retryBtn.addEventListener('click', () => {
+  loadEvents();
+});
 
 // ===== Запуск =====
 load();
