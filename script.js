@@ -585,6 +585,15 @@ retryBtn.addEventListener('click', () => {
   loadEvents();
 });
 
+console.log('1. Начало');
+setTimeout(() => {
+  console.log('2. Таймер');
+}, 0);
+Promise.resolve().then(() => {
+  console.log('3. Promise');
+});
+console.log('4. Конец');
+
 // ===== Запуск =====
 load();
 loadEvents();
