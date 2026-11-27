@@ -280,37 +280,48 @@ function validate(name, tickets, left) {
 
 bookForm.addEventListener('submit', (event) => {
   event.preventDefault();
-
+  const btn = bookForm.querySelector('button[type="submit"]');
+  if (btn.disabled) return;
   const fields = bookForm.elements;
   const nameInput = fields.namedItem('name');
   const eventId = Number(fields.namedItem('eventId').value);
   const name = nameInput.value.trim();
   const tickets = Number(fields.namedItem('tickets').value);
-
   const ev = EVENTS.find((item) => item.id === eventId);
-const error = ev
-  ? validate(name, tickets, seatsLeft(ev))
-  : 'Выберите событие';
+  const error = ev
+    ? validate(name, tickets, seatsLeft(ev))
+    : 'Выберите событие';
   formError.textContent = error;
-
   if (error) {
     console.log('Ошибка формы:', error);
     return;
   }
-
-  state.bookings.push({
+  const booking = {
     id: state.nextId,
     eventId,
     name,
     tickets,
-  });
-  state.nextId += 1;
-
-  bookForm.reset();
-  nameInput.focus();
-  render();
-
-  showToast(`Запись: ${name} · билетов: ${tickets}`);
+  };
+  const oldText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Отправляем...';
+  sendBooking(booking)
+    .then(() => {
+      state.bookings.push(booking);
+      state.nextId += 1;
+      bookForm.reset();
+      nameInput.focus();
+      render();
+      showToast(`Запись: ${name} · билетов: ${tickets}`);
+    })
+    .catch((error) => {
+      formError.textContent = error.message;
+      console.log('Ошибка:', error.message);
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.textContent = oldText;
+    });
 });
 
 function renderBookings() {
