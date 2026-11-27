@@ -563,6 +563,10 @@ function loadEvents() {
 
       EVENTS.length = 0;
       EVENTS.push(...events);
+      
+      EVENTS.forEach((ev) => {
+      ev.seats = seats[ev.id];
+    });
 
       console.log('События получены', events);
       console.log('Места получены', seats);
@@ -593,6 +597,30 @@ Promise.resolve().then(() => {
   console.log('3. Promise');
 });
 console.log('4. Конец');
+
+// ===== Шаг 9. Найдите и исправьте 5 ошибок =====
+const refreshBtn = document.querySelector('#refresh');
+
+refreshBtn.addEventListener('click', () => {
+  refreshBtn.disabled = true;
+
+  getSeats()
+    .then((seats) => {
+      EVENTS.forEach((ev) => {
+        ev.seats = seats[ev.id];
+      });
+
+      renderEvents();
+      showToast('Свободные места обновлены');
+    })
+    .catch((error) => {
+      showToast('Не удалось обновить места');
+      console.log('Ошибка:', error.message);
+    })
+    .finally(() => {
+      refreshBtn.disabled = false;
+    });
+});
 
 // ===== Запуск =====
 load();
