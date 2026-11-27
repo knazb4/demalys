@@ -529,8 +529,11 @@ function start() {
 
 function loadEvents() {
   console.log('Запрашиваем события');
-  const promise = getEvents();
-  console.log(promise);
+  getEvents().then(function (events) {
+    console.log('События получены', events);
+    EVENTS.push(...events);
+    start();
+  });
   console.log('Запрос отправлен');
 }
 
