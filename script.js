@@ -529,11 +529,16 @@ function start() {
 
 function loadEvents() {
   console.log('Запрашиваем события');
-  getEvents().then(function (events) {
-    console.log('События получены', events);
-    EVENTS.push(...events);
-    start();
-  });
+  getEvents()
+    .then(function (events) {
+      console.log('События получены', events);
+      EVENTS.length = 0;
+      EVENTS.push(...events);
+      start();
+    })
+    .catch(function (error) {
+      console.log('Ошибка:', error.message);
+    });
   console.log('Запрос отправлен');
 }
 
