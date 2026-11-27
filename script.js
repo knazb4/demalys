@@ -488,15 +488,33 @@ newsForm.addEventListener('submit', (event) => {
   event.preventDefault();
 
   const email = newsForm.elements.namedItem('email').value.trim();
+  const newsBtn = newsForm.querySelector('button');
+
+  if (newsBtn.disabled) return;
 
   if (!email.includes('@')) {
     newsNote.textContent = 'Проверьте почту: нужен знак @';
     return;
   }
 
-  localStorage.setItem(NEWS_KEY, email);
-  showSubscribed(email);
-  showToast('Подписка оформлена');
+  newsNote.textContent = '';
+  newsBtn.disabled = true;
+  newsBtn.textContent = 'Отправляем...';
+
+  sendNews(email)
+    .then(() => {
+      localStorage.setItem(NEWS_KEY, email);
+      showSubscribed(email);
+      showToast('Подписка оформлена');
+    })
+    .catch((error) => {
+      newsNote.textContent = 'Не удалось оформить подписку';
+      console.log('Ошибка подписки:', error.message);
+    })
+    .finally(() => {
+      newsBtn.disabled = false;
+      newsBtn.textContent = 'Подписаться';
+    });
 });
 
 const savedEmail = localStorage.getItem(NEWS_KEY);
