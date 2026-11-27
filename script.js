@@ -604,7 +604,14 @@ function loadEvents() {
 }
 
 retryBtn.addEventListener('click', () => {
-  loadEvents();
+  retryBtn.disabled = true;
+
+  console.log('Повторяем через 2 секунды');
+
+  wait(2000).then(() => {
+    retryBtn.disabled = false;
+    loadEvents();
+  });
 });
 
 console.log('1. Начало');
@@ -639,6 +646,12 @@ refreshBtn.addEventListener('click', () => {
       refreshBtn.disabled = false;
     });
 });
+
+function wait(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
 
 // ===== Запуск =====
 load();
