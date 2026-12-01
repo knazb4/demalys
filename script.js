@@ -574,26 +574,33 @@ async function loadEvents() {
 
   console.log('Запрашиваем события и места');
 
-  const results = await Promise.all([getEvents(), getSeats()]);
+  try {
+    const results = await Promise.all([getEvents(), getSeats()]);
 
-  const events = results[0];
-  const seats = results[1];
+    const events = results[0];
+    const seats = results[1];
 
-  EVENTS.length = 0;
-  EVENTS.push(...events);
+    EVENTS.length = 0;
+    EVENTS.push(...events);
 
-  EVENTS.forEach((ev) => {
-    ev.seats = seats[ev.id];
-  });
+    EVENTS.forEach((ev) => {
+      ev.seats = seats[ev.id];
+    });
 
-  console.log('События получены', events);
-  console.log('Места получены', seats);
+    console.log('События получены', events);
+    console.log('Места получены', seats);
 
-  statusEl.hidden = true;
-  retryBtn.hidden = true;
-  start();
+    statusEl.hidden = true;
+    retryBtn.hidden = true;
+    start();
 
-  console.log('Загрузка завершена');
+  } catch (error) {
+    statusEl.hidden = false;
+    statusEl.textContent = error.message;
+    statusEl.classList.add('is-error');
+    retryBtn.hidden = false;
+    console.log('Ошибка:', error.message);
+  }
 }
 
 retryBtn.addEventListener('click', () => {
