@@ -650,6 +650,16 @@ function wait(ms) {
   });
 }
 
+async function loadData() {
+  const response = await fetch('data.json');
+  console.log('Ответ:', response);
+  console.log('Статус:', response.status);
+
+  const data = await response.json();
+  console.log('Данные из файла:', data);
+}
+
 // ===== Запуск =====
 load();
 console.log(loadEvents());
+loadData();
