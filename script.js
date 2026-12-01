@@ -492,37 +492,34 @@ function showSubscribed(email) {
   newsForm.hidden = true;
 }
 
-newsForm.addEventListener('submit', (event) => {
+newsForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
-  const email = newsForm.elements.namedItem('email').value.trim();
-  const newsBtn = newsForm.querySelector('button');
-
-  if (newsBtn.disabled) return;
+  const email = newsForm.elements.email.value.trim();
 
   if (!email.includes('@')) {
     newsNote.textContent = 'Проверьте почту: нужен знак @';
     return;
   }
 
-  newsNote.textContent = '';
   newsBtn.disabled = true;
-  newsBtn.textContent = 'Отправляем...';
+  newsBtn.textContent = 'Отправляем…';
 
-  sendNews(email)
-    .then(() => {
-      localStorage.setItem(NEWS_KEY, email);
-      showSubscribed(email);
-      showToast('Подписка оформлена');
-    })
-    .catch((error) => {
-      newsNote.textContent = 'Не удалось оформить подписку';
-      console.log('Ошибка подписки:', error.message);
-    })
-    .finally(() => {
-      newsBtn.disabled = false;
-      newsBtn.textContent = 'Подписаться';
-    });
+  try {
+    await sendNews(email);
+
+    localStorage.setItem(NEWS_KEY, email);
+    showSubscribed(email);
+    showToast('Подписка оформлена');
+
+  } catch (error) {
+    newsNote.textContent = 'Не удалось подписаться. Попробуйте еще раз';
+    console.log('Ошибка подписки:', error.message);
+
+  } finally {
+    newsBtn.disabled = false;
+    newsBtn.textContent = 'Подписаться';
+  }
 });
 
 const savedEmail = localStorage.getItem(NEWS_KEY);
