@@ -566,7 +566,7 @@ function start() {
   startPromo();
 }
 
-function loadEvents() {
+async function loadEvents() {
   statusEl.hidden = false;
   statusEl.textContent = 'Афиша загружается...';
   statusEl.classList.remove('is-error');
@@ -655,4 +655,4 @@ function wait(ms) {
 
 // ===== Запуск =====
 load();
-loadEvents();
+console.log(loadEvents());
