@@ -575,7 +575,9 @@ async function loadEvents() {
   console.log('Запрашиваем события и места');
 
   try {
-    const [events, seats] = await Promise.all([getEvents(), getSeats()]);
+    const response = await fetch('data.json');
+    const events = await response.json();
+    const seats = await getSeats();
 
     EVENTS.length = 0;
     EVENTS.push(...events);
@@ -661,5 +663,4 @@ async function loadData() {
 
 // ===== Запуск =====
 load();
-console.log(loadEvents());
-loadData();
+loadEvents();
