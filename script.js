@@ -136,8 +136,11 @@ const bookBtn = make('button', 'btn', 'Записаться');
 bookBtn.dataset.action = 'book';
 bookBtn.disabled = left === 0;
 
+const infoBtn = make('button', 'btn-link', 'Подробнее');
+infoBtn.dataset.action = 'info';
+
 const actions = make('div', 'card-actions', '');
-actions.append(favBtn);
+actions.append(favBtn, bookBtn, infoBtn);
 actions.append(bookBtn);
 li.append(actions);
   
@@ -223,25 +226,29 @@ chipsBox.addEventListener('click', (event) => {
 
 eventsList.addEventListener('click', (event) => {
   const btn = event.target.closest('[data-action]');
-  if (!btn) return;
 
-  const card = btn.closest('.card');
-  if (!card) return;
+  if (btn === null) {
+    return;
+  }
 
-  const id = Number(card.dataset.id);
+  const id = Number(btn.closest('.card').dataset.id);
   const ev = EVENTS.find((item) => item.id === id);
-  if (!ev) return;
 
   if (btn.dataset.action === 'fav') {
-    toggleFav(ev.id);
+    toggleFav(id);
     render();
-    showToast('Избранное:', state.favs);
+    const word = state.favs.includes(id) ? 'в избранном' : 'убрано';
+    showToast(`«${ev.title}» ${word}`);
   }
 
   if (btn.dataset.action === 'book') {
-    eventSelect.value = String(ev.id);
-    formError.textContent = '';
-    bookForm.elements.namedItem('name').focus();
+    eventSelect.value = id;
+    bookForm.elements.name.focus();
+    console.log('В форме:', ev.title);
+  }
+
+  if (btn.dataset.action === 'info') {
+    showInfo(ev);
   }
 });
 
@@ -674,6 +681,30 @@ async function loadData() {
 
   const data = await response.json();
   console.log('Данные из файла:', data);
+}
+
+// ===== Подробнее о событии =====
+const infoPanel = document.querySelector('#info');
+const infoTitle = document.querySelector('#info-title');
+const infoText = document.querySelector('#info-text');
+const infoMeta = document.querySelector('#info-meta');
+
+async function showInfo(ev) {
+  infoPanel.hidden = false;
+  infoTitle.textContent = ev.title;
+  infoText.textContent = 'Загрузка описания...';
+  infoMeta.textContent = '';
+
+  try {
+    const info = await getJSON(`events/${ev.id}.json`);
+
+    infoText.textContent = info.about;
+    infoMeta.textContent = `${info.duration} · ${info.age}`;
+
+  } catch (error) {
+    infoText.textContent = 'Не удалось загрузить описание';
+    console.log('Ошибка:', error.message);
+  }
 }
 
 // ===== Запуск =====
