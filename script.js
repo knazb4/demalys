@@ -601,7 +601,7 @@ async function loadEvents() {
 
   try {
    const results = await Promise.all([
-  api('/events', 'GET'),
+  api('/events?_sort=date', 'GET'),
   api('/bookings', 'GET'),
 ]);
 
