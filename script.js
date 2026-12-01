@@ -317,17 +317,20 @@ bookForm.addEventListener('submit', async (event) => {
   submitBtn.textContent = 'Отправляем…';
 
   try {
-    const response = await fetch(`${API}/bookings`, {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    eventId,
-    name,
-    tickets,
-  }),
+    await api('/bookings', 'POST', {
+  eventId,
+  name,
+  tickets,
 });
 
-console.log('POST /bookings:', response.status);
+state.bookings.push({
+  id: state.nextId,
+  eventId: eventId,
+  name: name,
+  tickets: tickets,
+});
+
+state.nextId = state.nextId + 1;
 
     bookForm.reset();
     bookForm.elements.name.focus();
@@ -566,17 +569,27 @@ function start() {
   startPromo();
 }
 
-async function getJSON(url) {
-  const response = await fetch(url);
 
-  console.log(`${url}:`, response.status, response.ok);
+async function api(path, method, data) {
+  const options = { method };
 
-  if (!response.ok) {
-    throw new Error(`${url}: ошибка ${response.status}`);
+  if (data !== undefined) {
+    options.headers = { 'Content-Type': 'application/json' };
+    options.body = JSON.stringify(data);
   }
 
-  return await response.json();
+  const response = await fetch(API + path, options);
+
+  console.log(method, path, response.status);
+
+  if (!response.ok) {
+    throw new Error(`${method} ${path}: ошибка ${response.status}`);
+  }
+
+  const result = await response.json();
+  return result;
 }
+
 
 async function loadEvents() {
   statusEl.hidden = false;
@@ -588,8 +601,8 @@ async function loadEvents() {
 
   try {
    const results = await Promise.all([
-  getJSON(`${API}/events`),
-  getJSON(`${API}/bookings`),
+  api('/events', 'GET'),
+  api('/bookings', 'GET'),
 ]);
 
 const list = results[0];
@@ -689,7 +702,7 @@ async function showInfo(ev) {
   infoMeta.textContent = '';
 
   try {
-    const info = await getJSON(`${API}/events/${ev.id}`);
+    const info = await api(`/events/${ev.id}`, 'GET');
 
     infoText.textContent = info.about;
     infoMeta.textContent = `${info.duration} · ${info.age}`;
