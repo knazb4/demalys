@@ -566,6 +566,18 @@ function start() {
   startPromo();
 }
 
+async function getJSON(url) {
+  const response = await fetch(url);
+
+  console.log(`${url}:`, response.status, response.ok);
+
+  if (!response.ok) {
+    throw new Error(`${url}: ошибка ${response.status}`);
+  }
+
+  return await response.json();
+}
+
 async function loadEvents() {
   statusEl.hidden = false;
   statusEl.textContent = 'Афиша загружается...';
@@ -575,9 +587,10 @@ async function loadEvents() {
   console.log('Запрашиваем события и места');
 
   try {
-    const response = await fetch('data.json');
-    const events = await response.json();
-    const seats = await getSeats();
+    const [events, seats] = await Promise.all([
+  getJSON('data.json'),
+  getSeats()
+]);
 
     EVENTS.length = 0;
     EVENTS.push(...events);
