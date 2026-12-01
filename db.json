@@ -106,13 +106,13 @@
     }
   ],
   "bookings": [
-  {
-    "id": 1,
-    "eventId": 2,
-    "name": "Ерлан",
-    "tickets": 2
-  }
-]
+    {
+      "eventId": 8,
+      "name": "Айгерим",
+      "tickets": 2,
+      "id": 1
+    }
+  ],
   "subscribers": [
     {
       "id": 1,

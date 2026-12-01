@@ -317,16 +317,18 @@ bookForm.addEventListener('submit', async (event) => {
   submitBtn.textContent = 'Отправляем…';
 
   try {
-    await sendBooking(eventId, tickets);
+    const response = await fetch(`${API}/bookings`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    eventId,
+    name,
+    tickets,
+  }),
+});
 
-    state.bookings.push({
-      id: state.nextId,
-      eventId: eventId,
-      name: name,
-      tickets: tickets,
-    });
+console.log('POST /bookings:', response.status);
 
-    state.nextId = state.nextId + 1;
     bookForm.reset();
     bookForm.elements.name.focus();
     render();
@@ -600,8 +602,6 @@ list.forEach((ev) => {
 });
 
 console.log('Афиша и записи:', EVENTS.length, state.bookings.length);
-
-    console.log('Афиша и записи:', EVENTS.length, state.bookings.length);
 
     statusEl.hidden = true;
     retryBtn.hidden = true;
