@@ -336,6 +336,12 @@ bookForm.addEventListener('submit', async (event) => {
 
     state.bookings.push(saved);
 
+    const changed = await api(`/events/${eventId}`, 'PATCH', {
+  seats: ev.seats - tickets,
+});
+
+ev.seats = changed.seats;
+
     bookForm.reset();
     bookForm.elements.name.focus();
     render();
