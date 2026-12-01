@@ -593,14 +593,20 @@ async function loadEvents() {
   console.log('Запрашиваем события и места');
 
   try {
-    const events = await getJSON('http://localhost:3000/events');
+   const results = await Promise.all([
+  getJSON(`${API}/events`),
+  getSeats(),
+]);
 
-    EVENTS.length = 0;
-    EVENTS.push(...events);
+const events = results[0];
+const seats = results[1];
 
-    EVENTS.forEach((ev) => {
-      ev.seats = seats[ev.id];
-    });
+EVENTS.length = 0;
+EVENTS.push(...events);
+
+EVENTS.forEach((ev) => {
+  ev.seats = seats[ev.id];
+});
 
     console.log('События получены', events);
     console.log('Места получены', seats);
@@ -691,7 +697,7 @@ async function showInfo(ev) {
   infoMeta.textContent = '';
 
   try {
-    const info = await getJSON(`events/${ev.id}.json`);
+    const info = await getJSON(`${API}/events/${ev.id}`);
 
     infoText.textContent = info.about;
     infoMeta.textContent = `${info.duration} · ${info.age}`;
