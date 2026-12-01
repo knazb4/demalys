@@ -56,6 +56,7 @@ const favList = document.querySelector('#favs');
 const favCount = document.querySelector('#fav-count');
 const favEmpty = document.querySelector('#favs-empty');
 const bookForm = document.querySelector('#book-form');
+const submitBtn = bookForm.querySelector('button');
 const formError = document.querySelector('#form-error');
 const bookList = document.querySelector('#bookings');
 const bookCount = document.querySelector('#book-count');
@@ -288,50 +289,50 @@ function validate(name, tickets, left) {
   return '';
 }
 
-bookForm.addEventListener('submit', (event) => {
+bookForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const btn = bookForm.querySelector('button[type="submit"]');
-  if (btn.disabled) return;
-  const fields = bookForm.elements;
-  const nameInput = fields.namedItem('name');
-  const eventId = Number(fields.namedItem('eventId').value);
-  const name = nameInput.value.trim();
-  const tickets = Number(fields.namedItem('tickets').value);
+
+  const eventId = Number(bookForm.elements.eventId.value);
+  const name = bookForm.elements.name.value.trim();
+  const tickets = Number(bookForm.elements.tickets.value);
   const ev = EVENTS.find((item) => item.id === eventId);
-  const error = ev
-    ? validate(name, tickets, seatsLeft(ev))
-    : 'Выберите событие';
+  const error = validate(name, tickets, seatsLeft(ev));
+
   formError.textContent = error;
-  if (error) {
+
+  if (error !== '') {
     console.log('Ошибка формы:', error);
     return;
   }
-  const booking = {
-    id: state.nextId,
-    eventId,
-    name,
-    tickets,
-  };
-  const oldText = btn.textContent;
-  btn.disabled = true;
-  btn.textContent = 'Отправляем...';
-  sendBooking(booking)
-    .then(() => {
-      state.bookings.push(booking);
-      state.nextId += 1;
-      bookForm.reset();
-      nameInput.focus();
-      render();
-      showToast(`Запись: ${name} · билетов: ${tickets}`);
-    })
-    .catch((error) => {
-      formError.textContent = error.message;
-      console.log('Ошибка:', error.message);
-    })
-    .finally(() => {
-      btn.disabled = false;
-      btn.textContent = oldText;
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Отправляем…';
+
+  try {
+    await sendBooking(eventId, tickets);
+
+    state.bookings.push({
+      id: state.nextId,
+      eventId: eventId,
+      name: name,
+      tickets: tickets,
     });
+
+    state.nextId = state.nextId + 1;
+    bookForm.reset();
+    bookForm.elements.name.focus();
+    render();
+
+    showToast(`Вы записаны: ${ev.title}, билетов: ${tickets}`);
+
+  } catch (serverError) {
+    formError.textContent = 'Сервер не ответил. Попробуйте еще раз';
+    console.log('Ошибка записи:', serverError.message);
+
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Записаться';
+  }
 });
 
 function renderBookings() {
