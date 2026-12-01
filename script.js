@@ -1,11 +1,12 @@
+
 // Демалыс: афиша Алматы
 // Новый код урока пишем выше «Запуска»
 console.log('script.js подключен');
 
 // ===== Данные: события афиши =====
-// На уроке 42 этот массив придет из файла data.json
 const EVENTS = [];
 const API = 'http://localhost:3000';
+
 const CATS = {
   music: 'Музыка',
   theatre: 'Театр',
@@ -14,8 +15,10 @@ const CATS = {
 };
 
 // ===== Помощники: дата и цена текстом =====
-const MONTHS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг',
-  'сен', 'окт', 'ноя', 'дек'];
+const MONTHS = [
+  'янв', 'фев', 'мар', 'апр', 'мая', 'июн',
+  'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
+];
 
 // '2026-12-05' → '5 дек'
 function formatDate(date) {
@@ -66,6 +69,7 @@ const resetBtn = document.querySelector('#reset');
 const toast = document.querySelector('#toast');
 const promoBtn = document.querySelector('#promo-toggle');
 
+// ===== Состояние приложения =====
 const state = {
   query: '',
   category: 'all',
@@ -74,7 +78,6 @@ const state = {
   sort: 'date',
   favs: [],
   bookings: [],
-  nextId: 1,
 };
 
 function renderStats() {
@@ -110,7 +113,7 @@ function createCard(ev) {
   const li = make('li', 'card', '');
 
   const left = seatsLeft(ev);
-li.classList.toggle('is-full', left === 0);
+  li.classList.toggle('is-full', left === 0);
 
   li.dataset.id = ev.id;
   li.dataset.cat = ev.category;
@@ -123,29 +126,29 @@ li.classList.toggle('is-full', left === 0);
     make('p', 'seats', left === 0 ? 'Мест нет' : `Осталось мест: ${left}`)
   );
 
-const isFav = state.favs.includes(ev.id);
-const favBtn = make(
-  'button',
-  'btn-fav',
-  isFav ? '♥ В избранном' : '♡ В избранное'
-);
+  const isFav = state.favs.includes(ev.id);
 
-favBtn.dataset.action = 'fav';
-favBtn.classList.toggle('is-fav', isFav);
+  const favBtn = make(
+    'button',
+    'btn-fav',
+    isFav ? '♥ В избранном' : '♡ В избранное'
+  );
 
-const bookBtn = make('button', 'btn', 'Записаться');
-bookBtn.dataset.action = 'book';
-bookBtn.disabled = left === 0;
+  favBtn.dataset.action = 'fav';
+  favBtn.classList.toggle('is-fav', isFav);
 
-const infoBtn = make('button', 'btn-link', 'Подробнее');
-infoBtn.dataset.action = 'info';
+  const bookBtn = make('button', 'btn', 'Записаться');
+  bookBtn.dataset.action = 'book';
+  bookBtn.disabled = left === 0;
 
-const actions = make('div', 'card-actions', '');
-actions.append(favBtn, bookBtn, infoBtn);
-actions.append(bookBtn);
-li.append(actions);
-  
-return li;
+  const infoBtn = make('button', 'btn-link', 'Подробнее');
+  infoBtn.dataset.action = 'info';
+
+  const actions = make('div', 'card-actions', '');
+  actions.append(favBtn, bookBtn, infoBtn);
+  li.append(actions);
+
+  return li;
 }
 
 function renderEvents() {
@@ -195,6 +198,7 @@ function getVisible() {
   return visible.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+// ===== Поиск =====
 searchInput.addEventListener('input', () => {
   state.query = searchInput.value.trim().toLowerCase();
 
@@ -212,6 +216,7 @@ searchInput.addEventListener('keydown', (event) => {
   console.log('Esc — Поиск очищен');
 });
 
+// ===== Категории =====
 chipsBox.addEventListener('click', (event) => {
   const chip = event.target.closest('.chip');
   if (!chip) return;
@@ -225,6 +230,7 @@ chipsBox.addEventListener('click', (event) => {
   renderEvents();
 });
 
+// ===== Действия с карточками =====
 eventsList.addEventListener('click', (event) => {
   const btn = event.target.closest('[data-action]');
 
@@ -238,6 +244,7 @@ eventsList.addEventListener('click', (event) => {
   if (btn.dataset.action === 'fav') {
     toggleFav(id);
     render();
+
     const word = state.favs.includes(id) ? 'в избранном' : 'убрано';
     showToast(`«${ev.title}» ${word}`);
   }
@@ -281,6 +288,7 @@ function render() {
   save();
 }
 
+// ===== Проверка формы =====
 function validate(name, tickets, left) {
   if (name.length < 2) {
     return 'Имя — минимум 2 буквы';
@@ -297,6 +305,7 @@ function validate(name, tickets, left) {
   return '';
 }
 
+// ===== Отправка записи на сервер =====
 bookForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
@@ -317,20 +326,15 @@ bookForm.addEventListener('submit', async (event) => {
   submitBtn.textContent = 'Отправляем…';
 
   try {
-    await api('/bookings', 'POST', {
-  eventId,
-  name,
-  tickets,
-});
+    const saved = await api('/bookings', 'POST', {
+      eventId,
+      name,
+      tickets,
+    });
 
-state.bookings.push({
-  id: state.nextId,
-  eventId: eventId,
-  name: name,
-  tickets: tickets,
-});
+    console.log('Запись на сервере:', saved);
 
-state.nextId = state.nextId + 1;
+    state.bookings.push(saved);
 
     bookForm.reset();
     bookForm.elements.name.focus();
@@ -348,6 +352,7 @@ state.nextId = state.nextId + 1;
   }
 });
 
+// ===== Мои записи =====
 function renderBookings() {
   bookList.replaceChildren();
 
@@ -372,6 +377,7 @@ function seatsLeft(ev) {
   return ev.seats;
 }
 
+// ===== Отмена записи на странице =====
 bookList.addEventListener('click', (event) => {
   const btn = event.target.closest('[data-id]');
   if (!btn) return;
@@ -384,13 +390,12 @@ bookList.addEventListener('click', (event) => {
   showToast(`Запись отменена, осталось: ${state.bookings.length}`);
 });
 
+// ===== Сохранение избранного =====
 const STORAGE_KEY = 'demalys';
 
 function save() {
   const data = {
     favs: state.favs,
-    bookings: state.bookings,
-    nextId: state.nextId,
   };
 
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -409,34 +414,31 @@ function load() {
 
     if (
       !data ||
-      !Array.isArray(data.favs) ||
-      !Array.isArray(data.bookings) ||
-      !Number.isInteger(data.nextId) ||
-      data.nextId < 1
+      !Array.isArray(data.favs)
     ) {
       console.log('Данные испорчены, начинаем заново');
       return;
     }
 
     state.favs = data.favs;
-    state.bookings = data.bookings;
-    state.nextId = data.nextId;
 
-    console.log('Загрузили избранное и записи');
+    console.log('Загрузили избранное:', state.favs.length);
+
   } catch (error) {
     console.log('Данные испорчены, начинаем заново');
   }
 }
 
+// ===== Очистить =====
 resetBtn.addEventListener('click', () => {
   state.favs = [];
   state.bookings = [];
-  state.nextId = 1;
 
   render();
   showToast('Избранное и записи очищены');
 });
 
+// ===== Сообщение на странице =====
 let toastId = null;
 
 function showToast(text) {
@@ -451,6 +453,7 @@ function showToast(text) {
   }, 3000);
 }
 
+// ===== Автоматическая смена анонсов =====
 let promoIndex = 0;
 let promoId = null;
 
@@ -481,6 +484,7 @@ promoBtn.addEventListener('click', () => {
   }
 });
 
+// ===== Подписка =====
 const newsForm = document.querySelector('#news-form');
 const newsNote = document.querySelector('#news-note');
 const NEWS_KEY = 'demalys-news';
@@ -526,6 +530,7 @@ if (savedEmail !== null) {
   showSubscribed(savedEmail);
 }
 
+// ===== Фильтры =====
 freeOnlyInput.addEventListener('change', () => {
   state.freeOnly = freeOnlyInput.checked;
   renderEvents();
@@ -560,6 +565,7 @@ resetFiltersBtn.addEventListener('click', () => {
   renderEvents();
 });
 
+// ===== Запуск приложения =====
 function start() {
   renderStats();
   renderChipCounts();
@@ -569,7 +575,7 @@ function start() {
   startPromo();
 }
 
-
+// ===== API: общий помощник запросов =====
 async function api(path, method, data) {
   const options = { method };
 
@@ -590,7 +596,7 @@ async function api(path, method, data) {
   return result;
 }
 
-
+// ===== Загрузка событий и записей =====
 async function loadEvents() {
   statusEl.hidden = false;
   statusEl.textContent = 'Афиша загружается...';
@@ -600,21 +606,21 @@ async function loadEvents() {
   console.log('Запрашиваем события и места');
 
   try {
-   const results = await Promise.all([
-  api('/events?_sort=date', 'GET'),
-  api('/bookings', 'GET'),
-]);
+    const results = await Promise.all([
+      api('/events?_sort=date', 'GET'),
+      api('/bookings', 'GET'),
+    ]);
 
-const list = results[0];
-state.bookings = results[1];
+    const list = results[0];
+    state.bookings = results[1];
 
-EVENTS.length = 0;
+    EVENTS.length = 0;
 
-list.forEach((ev) => {
-  EVENTS.push(ev);
-});
+    list.forEach((ev) => {
+      EVENTS.push(ev);
+    });
 
-console.log('Афиша и записи:', EVENTS.length, state.bookings.length);
+    console.log('Афиша и записи:', EVENTS.length, state.bookings.length);
 
     statusEl.hidden = true;
     retryBtn.hidden = true;
@@ -629,6 +635,7 @@ console.log('Афиша и записи:', EVENTS.length, state.bookings.length)
   }
 }
 
+// ===== Повторная загрузка =====
 retryBtn.addEventListener('click', () => {
   retryBtn.disabled = true;
 
@@ -640,13 +647,17 @@ retryBtn.addEventListener('click', () => {
   });
 });
 
+// ===== Порядок выполнения кода =====
 console.log('1. Начало');
+
 setTimeout(() => {
   console.log('2. Таймер');
 }, 0);
+
 Promise.resolve().then(() => {
   console.log('3. Promise');
 });
+
 console.log('4. Конец');
 
 // ===== Шаг 9. Найдите и исправьте 5 ошибок =====
@@ -682,6 +693,7 @@ function wait(ms) {
 
 async function loadData() {
   const response = await fetch('data.json');
+
   console.log('Ответ:', response);
   console.log('Статус:', response.status);
 

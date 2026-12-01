@@ -117,6 +117,12 @@
       "name": "Айгерим",
       "tickets": 2,
       "id": 2
+    },
+    {
+      "eventId": 4,
+      "name": "Alihan",
+      "tickets": 1,
+      "id": 3
     }
   ],
   "subscribers": [
