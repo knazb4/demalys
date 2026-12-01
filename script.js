@@ -575,10 +575,7 @@ async function loadEvents() {
   console.log('Запрашиваем события и места');
 
   try {
-    const results = await Promise.all([getEvents(), getSeats()]);
-
-    const events = results[0];
-    const seats = results[1];
+    const [events, seats] = await Promise.all([getEvents(), getSeats()]);
 
     EVENTS.length = 0;
     EVENTS.push(...events);
