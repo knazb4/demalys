@@ -592,10 +592,7 @@ async function loadEvents() {
   console.log('Запрашиваем события и места');
 
   try {
-    const [events, seats] = await Promise.all([
-  getJSON('data.json'),
-  getSeats()
-]);
+    const events = await getJSON('http://localhost:3000/events');
 
     EVENTS.length = 0;
     EVENTS.push(...events);
