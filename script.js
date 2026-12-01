@@ -639,25 +639,26 @@ console.log('4. Конец');
 // ===== Шаг 9. Найдите и исправьте 5 ошибок =====
 const refreshBtn = document.querySelector('#refresh');
 
-refreshBtn.addEventListener('click', () => {
+refreshBtn.addEventListener('click', async () => {
   refreshBtn.disabled = true;
 
-  getSeats()
-    .then((seats) => {
-      EVENTS.forEach((ev) => {
-        ev.seats = seats[ev.id];
-      });
+  try {
+    const seats = await getSeats();
 
-      renderEvents();
-      showToast('Свободные места обновлены');
-    })
-    .catch((error) => {
-      showToast('Не удалось обновить места');
-      console.log('Ошибка:', error.message);
-    })
-    .finally(() => {
-      refreshBtn.disabled = false;
+    EVENTS.forEach((ev) => {
+      ev.seats = seats[ev.id];
     });
+
+    renderEvents();
+    showToast('Свободные места обновлены');
+
+  } catch (error) {
+    showToast('Не удалось обновить места');
+    console.log('Ошибка:', error.message);
+
+  } finally {
+    refreshBtn.disabled = false;
+  }
 });
 
 function wait(ms) {
