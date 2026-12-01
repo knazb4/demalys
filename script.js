@@ -364,15 +364,7 @@ function renderBookings() {
 }
 
 function seatsLeft(ev) {
-  let taken = 0;
-
-  state.bookings.forEach((booking) => {
-    if (booking.eventId === ev.id) {
-      taken += booking.tickets;
-    }
-  });
-
-  return ev.seats - taken;
+  return ev.seats;
 }
 
 bookList.addEventListener('click', (event) => {
@@ -595,21 +587,21 @@ async function loadEvents() {
   try {
    const results = await Promise.all([
   getJSON(`${API}/events`),
-  getSeats(),
+  getJSON(`${API}/bookings`),
 ]);
 
-const events = results[0];
-const seats = results[1];
+const list = results[0];
+state.bookings = results[1];
 
 EVENTS.length = 0;
-EVENTS.push(...events);
 
-EVENTS.forEach((ev) => {
-  ev.seats = seats[ev.id];
+list.forEach((ev) => {
+  EVENTS.push(ev);
 });
 
-    console.log('События получены', events);
-    console.log('Места получены', seats);
+console.log('Афиша и записи:', EVENTS.length, state.bookings.length);
+
+    console.log('Афиша и записи:', EVENTS.length, state.bookings.length);
 
     statusEl.hidden = true;
     retryBtn.hidden = true;

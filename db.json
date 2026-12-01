@@ -105,7 +105,14 @@
       "age": "16+"
     }
   ],
-  "bookings": [],
+  "bookings": [
+  {
+    "id": 1,
+    "eventId": 2,
+    "name": "Ерлан",
+    "tickets": 2
+  }
+]
   "subscribers": [
     {
       "id": 1,
