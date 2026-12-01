@@ -5,6 +5,7 @@ console.log('script.js подключен');
 // ===== Данные: события афиши =====
 // На уроке 42 этот массив придет из файла data.json
 const EVENTS = [];
+const API = 'http://localhost:3000';
 const CATS = {
   music: 'Музыка',
   theatre: 'Театр',
