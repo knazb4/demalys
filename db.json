@@ -47,7 +47,7 @@
       "time": "11:00",
       "place": "Театр кукол",
       "price": 2000,
-      "seats": 9,
+      "seats": 10,
       "about": "Кукольный спектакль по казахским сказкам о хитром Алдаре.",
       "duration": "50 минут",
       "age": "4+"
@@ -99,38 +99,13 @@
       "time": "20:00",
       "place": "Театр «Артишок»",
       "price": 3500,
-      "seats": 0,
+      "seats": 6,
       "about": "Актеры играют сцены по подсказкам зрителей.",
       "duration": "1 час 40 минут",
       "age": "16+"
     }
   ],
-  "bookings": [
-    {
-      "eventId": 8,
-      "name": "Айгерим",
-      "tickets": 2,
-      "id": 1
-    },
-    {
-      "eventId": 8,
-      "name": "Айгерим",
-      "tickets": 2,
-      "id": 2
-    },
-    {
-      "eventId": 4,
-      "name": "Alihan",
-      "tickets": 1,
-      "id": 3
-    },
-    {
-      "eventId": 8,
-      "name": "Айгерим",
-      "tickets": 2,
-      "id": 4
-    }
-  ],
+  "bookings": [],
   "subscribers": [
     {
       "id": 1,

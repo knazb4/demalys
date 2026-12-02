@@ -379,21 +379,49 @@ function renderBookings() {
   bookEmpty.hidden = state.bookings.length > 0;
 }
 
+ // ===== Отмена записи на сервере =====
+async function cancelBooking(b) {
+  const ev = EVENTS.find((item) => item.id === b.eventId);
+
+  await api(`/bookings/${b.id}`, 'DELETE');
+
+  const changed = await api(`/events/${ev.id}`, 'PATCH', {
+    seats: ev.seats + b.tickets,
+  });
+
+  ev.seats = changed.seats;
+
+  state.bookings = state.bookings.filter((item) => item.id !== b.id);
+}
+
 function seatsLeft(ev) {
   return ev.seats;
 }
 
-// ===== Отмена записи на странице =====
-bookList.addEventListener('click', (event) => {
+ // ===== Отмена записи на сервере =====
+bookList.addEventListener('click', async (event) => {
   const btn = event.target.closest('[data-id]');
   if (!btn) return;
 
   const id = Number(btn.dataset.id);
+  const b = state.bookings.find((booking) => booking.id === id);
 
-  state.bookings = state.bookings.filter((booking) => booking.id !== id);
-  render();
+  if (!b) return;
 
-  showToast(`Запись отменена, осталось: ${state.bookings.length}`);
+  btn.disabled = true;
+
+  try {
+    await cancelBooking(b);
+
+    render();
+    showToast('Запись отменена');
+
+  } catch (error) {
+    btn.disabled = false;
+
+    showToast('Не удалось отменить запись');
+    console.log('Ошибка отмены:', error.message);
+  }
 });
 
 // ===== Сохранение избранного =====
@@ -435,13 +463,29 @@ function load() {
   }
 }
 
-// ===== Очистить =====
-resetBtn.addEventListener('click', () => {
-  state.favs = [];
-  state.bookings = [];
+// ===== Очистить избранное и записи на сервере =====
+resetBtn.addEventListener('click', async () => {
+  const list = [...state.bookings];
 
-  render();
-  showToast('Избранное и записи очищены');
+  resetBtn.disabled = true;
+
+  try {
+    for (const b of list) {
+      await cancelBooking(b);
+    }
+
+    state.favs = [];
+
+    render();
+    showToast('Избранное и записи очищены');
+
+  } catch (error) {
+    showToast('Не удалось очистить записи');
+    console.log('Ошибка очистки:', error.message);
+
+  } finally {
+    resetBtn.disabled = false;
+  }
 });
 
 // ===== Сообщение на странице =====
