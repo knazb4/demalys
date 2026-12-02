@@ -669,14 +669,16 @@ console.log('4. Конец');
 // ===== Шаг 9. Найдите и исправьте 5 ошибок =====
 const refreshBtn = document.querySelector('#refresh');
 
+// ===== Обновить места: GET /events =====
 refreshBtn.addEventListener('click', async () => {
   refreshBtn.disabled = true;
 
   try {
-    const seats = await getSeats();
+    const list = await api('/events', 'GET');
 
-    EVENTS.forEach((ev) => {
-      ev.seats = seats[ev.id];
+    list.forEach((item) => {
+      const ev = EVENTS.find((e) => e.id === item.id);
+      ev.seats = item.seats;
     });
 
     renderEvents();
