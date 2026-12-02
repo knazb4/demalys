@@ -500,6 +500,7 @@ function showSubscribed(email) {
   newsForm.hidden = true;
 }
 
+// ===== Подписка на новости: GET и POST /subscribers =====
 newsForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
@@ -514,11 +515,17 @@ newsForm.addEventListener('submit', async (event) => {
   newsBtn.textContent = 'Отправляем…';
 
   try {
-    await sendNews(email);
+    const found = await api(`/subscribers?email=${email}`, 'GET');
 
-    localStorage.setItem(NEWS_KEY, email);
+    if (found.length === 0) {
+      const saved = await api('/subscribers', 'POST', { email });
+      console.log('Подписчик:', saved);
+      showToast('Подписка оформлена');
+    } else {
+      showToast('Эта почта уже подписана');
+    }
+
     showSubscribed(email);
-    showToast('Подписка оформлена');
 
   } catch (error) {
     newsNote.textContent = 'Не удалось подписаться. Попробуйте еще раз';
@@ -529,6 +536,7 @@ newsForm.addEventListener('submit', async (event) => {
     newsBtn.textContent = 'Подписаться';
   }
 });
+
 
 const savedEmail = localStorage.getItem(NEWS_KEY);
 
